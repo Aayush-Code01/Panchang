@@ -478,7 +478,7 @@ function renderGlance(){const box=$('glance');if(!box)return;const [lat,lon]=loc
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setTab(b.dataset.go))}
 
 /* ---------- tabs ---------- */
-const TABS=[['today','Today',IC.today],['plan','Plan',IC.plan],['personal','Personal',IC.heart],['work',MINOR?'Studies':'Professional',IC.work],['practice','Practice',IC.lotus]].filter(t=>!(ME.noWork&&t[0]==='work'));
+const TABS=[['today','Today',IC.today],['practice','Practice',IC.lotus],['plan','Plan',IC.plan],['personal','Personal',IC.heart],['work',MINOR?'Studies':'Professional',IC.work]].filter(t=>!(ME.noWork&&t[0]==='work'));
 function draw(tab){if(tab==='plan')drawPlan();else if(tab==='work')drawWork();else if(tab==='personal')drawPersonal();else if(tab==='practice'){drawKind()}}
 let cur='today';
 function setTab(t){if(t===cur){if(t!=='today'&&view[t]&&view[t].length>1){view[t]=['home'];draw(t)}scrollTo({top:0,behavior:'smooth'});return}
@@ -517,7 +517,7 @@ function init(){const app=document.querySelector('.app');
   pp.innerHTML=paneHead('practice','Small acts, every day','Practice')+'<div class="two"><div id="ppL"></div><div id="ppR"></div></div>';
   wire(pp,'practice');
   const kind=document.createElement('section');kind.className='s-kind';kind.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.heart}</span>Kind acts</h2><span>3 for today</span></div><div class="card kact" id="kindBox"></div>`;
-  $('ppL').appendChild(sp);const br=document.createElement('section');br.className='s-breath';br.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.wind}</span>Breathe</h2><span id="brToday"></span></div><div class="card alist" id="breathBox"></div>`;$('ppL').appendChild(br);{const sh=document.createElement('section');sh.className='s-shubh';sh.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.spark}</span>When it can’t wait</h2></div><div class="card sh-card"><p>Not a good time, but something important can’t move? A short traditional way to begin with a calm mind.</p>${shubhCTA('Any time, anywhere')}</div>`;$('ppL').appendChild(sh)}$('ppR').appendChild(kind);$('ppR').appendChild(sa);drawBreath();
+  $('ppL').appendChild(sp);const br=document.createElement('section');br.className='s-breath';br.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.wind}</span>Breathe</h2><span id="brToday"></span></div><div class="card alist" id="breathBox"></div>`;{const sh=document.createElement('section');sh.className='s-shubh';sh.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.spark}</span>When it can’t wait</h2></div><div class="card sh-card"><p>Not a good time, but something important can’t move? A short traditional way to begin with a calm mind.</p>${shubhCTA('Any time, anywhere')}</div>`;$('ppL').appendChild(sh)}$('ppR').appendChild(kind);$('ppR').appendChild(sa);$('ppR').appendChild(br);drawBreath();
   // today: glance section in column 3
   const gl=document.createElement('section');gl.className='s-glance';gl.innerHTML='<div class="sec-title"><h2><span class="hic">'+IC.spark+'</span>At a glance</h2></div><div class="glance" id="glance"></div>';
   const c3=document.querySelector('.c3');if(c3){c3.prepend(gl);const dd=document.querySelector('.d-det'),dc=document.querySelector('.d-chart');if(dd)c3.appendChild(dd);if(dc)c3.appendChild(dc)}else app.appendChild(gl);gl.style.order=5;

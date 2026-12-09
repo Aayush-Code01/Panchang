@@ -600,3 +600,4 @@ html[data-theme="dark"] .cd.fz::after{color:#C9BEFF}
 .gd-p{margin:0 2px;font-size:15.5px;line-height:1.5;color:var(--text)}
 .gd-note{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--brass-soft);font-size:14.5px;line-height:1.45;color:var(--ink)}
 .gd-foot{margin:22px 2px 6px;font-size:13px;color:var(--muted);text-align:center}
+#pane-practice .two > div > section{order:0!important}
