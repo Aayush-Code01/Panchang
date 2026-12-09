@@ -197,6 +197,9 @@ h1{margin:2px 0 0;font-family:var(--serif);font-size:44px;line-height:1.02;white
 .past.open .items{display:block}
 .past .reveal{display:flex;align-items:center;justify-content:center;width:100%;padding:9px 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:.5px solid var(--line);cursor:pointer}
 .past.open .reveal{border-bottom:0;border-top:.5px solid var(--line)}
+.more .items{display:none}
+.more.open .items{display:block}
+.more .reveal{display:flex;align-items:center;justify-content:center;width:100%;padding:10px 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:none;border:0;border-top:.5px solid var(--line);cursor:pointer}
 .it{display:grid;grid-template-columns:52px 36px 1fr;gap:12px;padding:13px 16px;align-items:start;position:relative}
 .it + .it,.past + .it,.items .it + .it{border-top:.5px solid var(--line)}
 .it .tm{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.3}
@@ -997,13 +1000,19 @@ function render(ds,scrollStrip){
   let h='',past=[],rest=[];
   if(isToday){seq.forEach(x=>{const endT=x.g?x.g.b:x.t;if(endT<=now)past.push(x);else rest.push(x)})}else rest=seq;
   if(past.length){h+=`<div class="past" id="past"><div class="items">${past.map(x=>x.g?item(x.g):sunI(x.t,x.sun)).join('')}</div><button type="button" class="reveal" id="reveal"><span>Show ${past.filter(x=>x.g).length} earlier</span></button></div>`}
-  h+=rest.map(x=>x.g?item(x.g,isToday&&now>=x.g.a&&now<x.g.b?' cur':''):sunI(x.t,x.sun)).join('');
+  // show the next 3 periods; the rest of the day folds under 'Show more'
+  const one=x=>x.g?item(x.g,isToday&&now>=x.g.a&&now<x.g.b?' cur':''):sunI(x.t,x.sun);let nShown=0,cut=rest.length;
+  for(let i=0;i<rest.length;i++){if(rest[i].g){if(nShown===3){cut=i;break}nShown++}}
+  const head=rest.slice(0,cut),tail=rest.slice(cut),nMore=tail.filter(x=>x.g).length;
+  h+=head.map(one).join('');
+  if(nMore)h+=`<div class="more" id="more"><div class="items">${tail.map(one).join('')}</div><button type="button" class="reveal" id="moreBtn" data-n="${nMore}"><span>Show ${nMore} more</span></button></div>`;
   if(isToday&&!rest.length)h+=`<div class="it" style="--ci:var(--good-ink);--bgc:var(--good-bg)"><div class="tm">${hm(new Date(Math.max(...S.map(g=>g.b))))}<small>pm</small></div><span class="ic">${I.moon}</span><div class="bd"><div class="lb">That's it for today</div><div class="tg">Rest well. Tap Tomorrow below to plan ahead.</div></div></div>`;
   const LE=$('list'),PE=$('prac'),lkey=ds+'|'+(isToday?(S.find(g=>now>=g.a&&now<g.b)||{}).a:''),lst=LE.scrollTop,pst=PE?PE.scrollTop:0,same=window._lkey===lkey;window._lkey=lkey;
   LE.innerHTML=h;
   requestAnimationFrame(()=>{LE.style.scrollBehavior='auto';if(LE.scrollHeight>LE.clientHeight+4){const c=LE.querySelector('.it.cur');if(same)LE.scrollTop=lst;else if(c)LE.scrollTop=c.offsetTop-LE.clientHeight/2+c.offsetHeight/2;else LE.scrollTop=0}if(PE&&same)PE.scrollTop=pst;LE.style.scrollBehavior=''});
   $('dayTitle').textContent=isToday?'Coming up':'The day';$('dayIc').innerHTML=I.now;$('pracIc').innerHTML=I.lotus;$('affIc').innerHTML=I.spark;
   $('dayHint').textContent=isToday?'until sunrise':'sunrise to sunrise';
+  const mb=$('moreBtn');if(mb)mb.onclick=()=>{const m=$('more');m.classList.toggle('open');mb.firstChild.textContent=m.classList.contains('open')?'Show less':`Show ${mb.dataset.n} more`;if(window.haptic)haptic()};
   const rv=$('reveal');if(rv)rv.onclick=()=>{const p=$('past');p.classList.toggle('open');rv.firstChild.textContent=p.classList.contains('open')?'Hide earlier':`Show ${past.filter(x=>x.g).length} earlier`};
 
   // practice
