@@ -158,7 +158,7 @@ const GL={love:'<path d="M12 20.5s-7.6-4.6-9.4-9.1C1.2 7.8 3.5 4.6 6.9 4.6c2 0 3
 const badge=(k,sz=46)=>{const [a,b]=MOOD[k]||MOOD.career;return`<span class="badge" style="--c1:${a};--c2:${b};width:${sz}px;height:${sz}px"><svg viewBox="0 0 24 24" width="${Math.round(sz*.58)}" height="${Math.round(sz*.58)}" aria-hidden="true">${GL[k]||GL.career}</svg></span>`};
 function paneSky(){try{const [lat,lon]=loc(),r=calc(todayIST(),lat,lon),ph=window.SKY_PHASE;let h=skySVG(r,true);window.SKY_PHASE=ph;const sfx='_'+Math.random().toString(36).slice(2,6);
   return h.replace(/id="([\w-]+)"/g,`id="$1${sfx}"`).replace(/url\(#([\w-]+)\)/g,`url(#$1${sfx})`).replace(/href="#([\w-]+)"/g,`href="#$1${sfx}"`)}catch(e){return''}}
-const TABMOOD={plan:'spirit',personal:'love',work:'career',practice:'health'};
+const TABMOOD={plan:'spirit',personal:'love',work:'career',practice:'health',calm:'learn'};
 function dateLine(){const d=SEL(),t=todayIST(),x=dObj(d),lab=x.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}),rel=d===t?'Today':d===addDays(t,1)?'Tomorrow':d===addDays(t,-1)?'Yesterday':'';
   return`<div class="pdate${d!==t?' other':''}"><span>${IC.plan.replace(/width="\d+" height="\d+"/,'width="15" height="15"')}${rel?rel+' · ':''}${lab}</span>${d!==t?'<button type="button" data-totoday>Back to today</button>':''}</div>`}
 function paneHead(tab,eyebrow,title,canBack,mood){const m=MOOD[mood||TABMOOD[tab]]||MOOD.spirit;return`<header class="card hero phero${canBack?' sub':''}" style="--c1:${m[0]};--c2:${m[1]}"><div class="pmesh"></div><button type="button" class="pill gear pgear" data-gear aria-label="Settings">${gearHTML()}</button>
@@ -322,7 +322,7 @@ const BR=[
 const BL={in:'Breathe in',out:'Breathe out',hold:'Hold'};
 function drawBreath(){const box=$('breathBox');if(!box)return;const ds=todayIST(),m=ls.get('breath:'+ds,0);$('brToday').textContent=m?`${m} min today`:'';
   const row=(b,k)=>`<button type="button" class="arow brow" data-${k}="${b.id}" style="--c1:${b.c[0]};--c2:${b.c[1]}"><span class="borb${k==='md'?' mdorb':''}"></span><span><b>${b.t}</b><small>${b.s}</small><span class="bgood">${b.g.map(x=>`<i>${x}</i>`).join('')}</span></span><span class="chv">›</span></button>`;
-  box.innerHTML='<div class="calm-h">Breathe</div>'+BR.map(b=>row(b,'b')).join('')+'<div class="calm-h">Meditate</div>'+MED.map(m=>row(m,'md')).join('');
+  const mb=$('medBox');if(mb){box.innerHTML=BR.map(b=>row(b,'b')).join('');mb.innerHTML=MED.map(m=>row(m,'md')).join('');mb.querySelectorAll('[data-md]').forEach(x=>x.onclick=()=>openMed(MED.find(m=>m.id===x.dataset.md)))}else box.innerHTML='<div class="calm-h">Breathe</div>'+BR.map(b=>row(b,'b')).join('')+'<div class="calm-h">Meditate</div>'+MED.map(m=>row(m,'md')).join('');
   box.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>openBreath(BR.find(b=>b.id===x.dataset.b)));box.querySelectorAll('[data-md]').forEach(x=>x.onclick=()=>openMed(MED.find(m=>m.id===x.dataset.md)))}
 let BS=null,BWL=null;
 function brOverlay(){let o=$('brOv');if(o)return o;o=document.createElement('div');o.id='brOv';o.className='brov';o.hidden=true;document.body.appendChild(o);return o}
@@ -513,7 +513,7 @@ function renderGlance(){const box=$('glance');if(!box)return;const [lat,lon]=loc
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setTab(b.dataset.go))}
 
 /* ---------- tabs ---------- */
-const TABS=[['today','Today',IC.today],['practice','Practice',IC.lotus],['plan','Plan',IC.plan],['personal','Personal',IC.heart],['work',MINOR?'Studies':'Professional',IC.work]].filter(t=>!(ME.noWork&&t[0]==='work'));
+const TABS=[['today','Today',IC.today],['practice','Practice',IC.lotus],['calm','Calm',IC.wind],['plan','Plan',IC.plan],['personal','Personal',IC.heart],['work',MINOR?'Studies':'Professional',IC.work]].filter(t=>!(ME.noWork&&t[0]==='work'));
 function draw(tab){if(tab==='plan')drawPlan();else if(tab==='work')drawWork();else if(tab==='personal')drawPersonal();else if(tab==='practice'){drawKind()}}
 let cur='today';
 function setTab(t){if(t===cur){if(t!=='today'&&view[t]&&view[t].length>1){view[t]=['home'];draw(t)}scrollTo({top:0,behavior:'smooth'});return}
@@ -546,13 +546,13 @@ function dragTabs(nav){let sx=0,on=false,dragging=false,last=null,ind=nav.queryS
     if(y<60||acc<-24)document.body.classList.remove('mini');else if(acc>24&&y+innerHeight<document.documentElement.scrollHeight-40)document.body.classList.add('mini')},{passive:true})}
 
 function init(){const app=document.querySelector('.app');
-  ['plan','personal','work','practice'].forEach(k=>{const s=document.createElement('section');s.className='pane';s.id='pane-'+k;app.appendChild(s)});
+  ['plan','personal','work','practice','calm'].forEach(k=>{const s=document.createElement('section');s.className='pane';s.id='pane-'+k;app.appendChild(s)});
   // practice pane: header + mantras + kind acts + intention
   const pp=$('pane-practice'),sp=document.querySelector('.s-prac'),sa=document.querySelector('.s-aff');
   pp.innerHTML=paneHead('practice','Small acts, every day','Practice')+'<div class="two"><div id="ppL"></div><div id="ppR"></div></div>';
   wire(pp,'practice');
   const kind=document.createElement('section');kind.className='s-kind';kind.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.heart}</span>Kind acts</h2><span>3 for today</span></div><div class="card kact" id="kindBox"></div>`;
-  $('ppL').appendChild(sp);const br=document.createElement('section');br.className='s-breath';br.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.wind}</span>Calm</h2><span id="brToday"></span></div><div class="card alist" id="breathBox"></div>`;{const sh=document.createElement('section');sh.className='s-shubh';sh.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.spark}</span>When it can’t wait</h2></div><div class="card sh-card"><p>Not a good time, but something important can’t move? A short traditional way to begin with a calm mind.</p>${shubhCTA('Any time, anywhere')}</div>`;$('ppL').appendChild(sh)}$('ppR').appendChild(kind);$('ppR').appendChild(sa);$('ppR').appendChild(br);drawBreath();
+  $('ppL').appendChild(sp);const br=document.createElement('section');br.className='s-breath';br.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.wind}</span>Breathe</h2><span id="brToday"></span></div><div class="card alist" id="breathBox"></div>`;{const sh=document.createElement('section');sh.className='s-shubh';sh.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.spark}</span>When it can’t wait</h2></div><div class="card sh-card"><p>Not a good time, but something important can’t move? A short traditional way to begin with a calm mind.</p>${shubhCTA('Any time, anywhere')}</div>`;$('ppL').appendChild(sh)}$('ppR').appendChild(kind);$('ppR').appendChild(sa);{const cp=$('pane-calm');cp.innerHTML=paneHead('calm','Breathe, slow down, rest','Calm')+'<p class="pane-lead">A few quiet minutes, any time of day. Headphones help.</p>';wire(cp,'calm');const md=document.createElement('section');md.className='s-med';md.innerHTML=`<div class="sec-title"><h2><span class="hic">${IC.lotus}</span>Meditate</h2><span>guided, with voice</span></div><div class="card alist" id="medBox"></div>`;const two=document.createElement('div');two.className='two';two.innerHTML='<div></div><div></div>';two.children[0].appendChild(br);two.children[1].appendChild(md);cp.appendChild(two)}drawBreath();
   // today: glance section in column 3
   const gl=document.createElement('section');gl.className='s-glance';gl.innerHTML='<div class="sec-title"><h2><span class="hic">'+IC.spark+'</span>At a glance</h2></div><div class="glance" id="glance"></div>';
   const c3=document.querySelector('.c3');if(c3){c3.prepend(gl);const dd=document.querySelector('.d-det'),dc=document.querySelector('.d-chart');if(dd)c3.appendChild(dd);if(dc)c3.appendChild(dc)}else app.appendChild(gl);gl.style.order=5;

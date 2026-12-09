@@ -29,7 +29,7 @@ body:not([data-tab="today"]) .app > .head,body:not([data-tab="today"]) .app > .l
 .pane{display:none;flex-direction:column;gap:22px}
 .pane .two{display:flex;flex-direction:column;gap:22px}
 .pane .two > div{display:flex;flex-direction:column;gap:22px}
-body[data-tab="plan"] #pane-plan,body[data-tab="personal"] #pane-personal,body[data-tab="work"] #pane-work,body[data-tab="practice"] #pane-practice{display:flex}
+body[data-tab="plan"] #pane-plan,body[data-tab="personal"] #pane-personal,body[data-tab="work"] #pane-work,body[data-tab="practice"] #pane-practice,body[data-tab="calm"] #pane-calm{display:flex}
 .pane-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:26px}
 .pane-h .eyebrow{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--muted);font-variation-settings:"opsz" 14,"SOFT" 80}
 .pane-h h1{margin:2px 0 0;font-family:var(--serif);font-size:44px;line-height:1.02;font-weight:500;letter-spacing:-.02em;color:var(--ink);font-variation-settings:"opsz" 96,"SOFT" 40}
